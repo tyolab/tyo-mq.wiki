@@ -28,16 +28,52 @@ input events back to the agent.
 
    The ticket must match the session **and** the role it was issued for.
 
-3. **Streaming:**
+3. **Relay** (0.14.3: rule-table driven, extensible without server changes):
 
    | Event | Direction | Payload |
    |-------|-----------|---------|
    | `frame` | agent → all viewers | binary (Buffer/ArrayBuffer) frame data |
-   | `input.mouse` | viewer → agent | mouse event object |
-   | `input.keyboard` | viewer → agent | keyboard event object |
+   | `input.mouse` / `input.keyboard` | viewer → agent | input event object |
+   | `input.sas` | viewer → agent | secure-attention (Ctrl-Alt-Del) request |
+   | `remote.setmonitor` | viewer → agent | multi-monitor switch request |
+   | `rtc.offer` | agent → viewers | WebRTC SDP offer (agent is the offerer) |
+   | `rtc.answer` / `rtc.ready` | viewer → agent | SDP answer / "viewer subscribed, send the offer" |
+   | `rtc.ice` | both → opposite role | trickle ICE candidates |
+   | **any other event** | sender → opposite role | relayed verbatim (catch-all) |
 
-   One agent per session, any number of viewers; frames fan out to the
-   session's viewer room only.
+   One agent per session, any number of viewers; everything is scoped to
+   the session's two rooms. The `rtc.*` events are the **WebRTC signaling
+   bus**: the session can negotiate a peer-to-peer DataChannel and move
+   frames/input off the relay, falling back to it when P2P fails.
+
+   The **catch-all** relays events with no rule to the opposite role's
+   room, so new event names work with zero server changes. Reserved names
+   (`auth`, `auth_ok`, `auth_error`, socket.io internals) are never
+   relayed — a party cannot forge server control events.
+
+## Relay configuration
+
+The rule table is operator-extensible via the hot-reloadable `remote`
+settings block (applies within ~1 s, no restart):
+
+```json
+"remote": {
+  "relay": {
+    "clipboard.set": { "from": "viewer", "to": "agent" },
+    "input.sas":     { "enabled": false }
+  },
+  "relay_unlisted": "opposite"
+}
+```
+
+- Rule fields: `from` (`agent` / `viewer` / `any` — sender role guard),
+  `to` (`agent` / `viewers` / `opposite`), `enabled: false` to drop.
+- `relay_unlisted`: `"opposite"` (default) or `"off"` for a strict
+  allow-list.
+- Settings are deep-merged: re-enabling a disabled event needs an explicit
+  `"enabled": true`.
+- Acknowledgement callbacks are stripped before re-emit; multi-argument
+  payloads relay intact.
 
 ## Session inspection
 
