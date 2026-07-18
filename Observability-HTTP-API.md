@@ -18,6 +18,7 @@ without the option, no HTTP endpoint exists at all.
 | `GET /api/metrics` | Bearer admin token¹ | Prometheus text format |
 | `GET /api/stats` | Bearer admin token | per-realm producer/consumer totals + online counts, subscription counts, current connections, cluster node id |
 | `GET /api/realms/{realm}/dlq` | Bearer admin token | `{ realm, entries: [...] }` dead-letter contents |
+| `POST /api/realms` | Bearer **management token** (prefix-scoped) | create a realm under the token's `realm_prefix` (or rotate its `manager_key`); accepts `{realm, manager_key, ephemeral?, ttl?}` and returns `{ok, realm, created, manager_key_configured, ephemeral, expires_at}` — see [[Ephemeral Realms]] |
 
 ¹ When server auth is disabled, no token is required anywhere. Set
 `http_api.metrics_auth: false` to open `/api/metrics` for scrapers that
@@ -47,9 +48,12 @@ counters (use `rate()`/`increase()`).
 
 ## Design notes
 
-- The surface is **read-only by design**: all writes (realm config, token
-  revocation, DLQ replay/discard) stay on the signed socket command channel,
-  where the admin credential never crosses the wire. See
+- The surface is **read-only by design**, with one deliberate exception:
+  `POST /api/realms` for automated realm provisioning, gated by
+  prefix-scoped management bearer tokens (`auth.management_tokens`) that
+  can only touch realms under their own prefix. All other writes (realm
+  config, token revocation, DLQ replay/discard) stay on the signed socket
+  command channel, where the admin credential never crosses the wire. See
   [[Management Commands]].
 - Works when socket.io is attached to an external HTTP server too — the
   handler answers only its own paths and leaves everything else to the host.

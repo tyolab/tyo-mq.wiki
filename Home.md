@@ -30,7 +30,7 @@ producer.produce('temperature', { celsius: 21.5 });
 | Area | What you get |
 |------|--------------|
 | **Pub/sub** | Named producers and consumers, per-event subscriptions, large-message chunking (256 KB frames), reconnect awareness |
-| **Auth & realms** | Opaque tokens, HS256 JWTs, external validators; full multi-tenant isolation per realm |
+| **Auth & realms** | Opaque tokens, HS256 JWTs, external validators (scopable per realm/prefix); full multi-tenant isolation per realm; permanent or [[Ephemeral Realms|ephemeral (disposable)]] realms; opt-in crash-safe SQLite auth store |
 | **Connection authorization** | Per-realm pre-shared keys for consumers, acceptance flow for producers, manual approval for managers |
 | **Durability** | Pluggable storage (memory / SQLite / Redis / custom), offline delivery, per-message TTL |
 | **Reliability** | Per-subscription ACK, retry with backoff, dead-letter queue with replay |

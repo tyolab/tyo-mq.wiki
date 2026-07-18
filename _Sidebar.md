@@ -9,6 +9,7 @@
 
 **Security**
 - [[Authentication and Realms]]
+- [[Ephemeral Realms]]
 - [[Roles and Connection Authorization]]
 - [[Authorization Requests]]
 

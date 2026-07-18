@@ -34,15 +34,30 @@ After connecting, `client.authInfo` holds `{ realm, role }`.
 
 ## Token formats
 
-Three validation modes, checked in this order:
+Validation modes, checked in this order (local credentials first, so
+enabling an external validator can never break configured tokens):
 
 1. **Custom validator** — `auth.validator: (token) => ({realm, role}) | null`
-2. **External endpoint** — `auth.auth_url`: the server POSTs `{token}` and
-   expects `{realm, role}` back (any 2xx without `valid:false`).
-3. **HS256 JWT** — `auth.jwt_secret`: accepts signed JWTs carrying `realm`
-   and `role` claims; `exp`/`nbf` are honored.
+   (replaces all other modes when set)
+2. **Per-realm HS256 JWT** — verified against the realm's own
+   `manager_key`, looked up from the token's `realm` claim; realms stay
+   isolated because one realm's key can't verify another's tokens.
+3. **Global HS256 JWT** — `auth.jwt_secret`; `exp`/`nbf` are honored.
 4. **Opaque token list** — `auth.tokens: [{token, realm, role}, ...]`
-   (the default; this list is also where runtime-approved tokens land).
+   (also where runtime-approved tokens land).
+5. **External endpoint** (fallback, since 0.14.2 scopable) — the server
+   POSTs `{token, realm}` with an `X-MQ-Auth-Secret` header and expects
+   `{realm, role}` back. The validator is picked by scope, most specific
+   first:
+   - `auth.realms[r].auth_url` (+ `auth_secret`) — that realm only
+   - `auth.external_validators: [{realm_prefix, auth_url, auth_secret}]`
+     — realms under the prefix, longest match wins
+   - `auth.auth_url` — global fallback (original behavior)
+
+   Scoped validators are an **isolation boundary**: one bound to a realm or
+   prefix can only authorize tokens into its own realm(s) — responses
+   naming any other realm are discarded. The scope is chosen from the realm
+   the client declared, falling back to the token's JWT `realm` claim.
 
 ## The admin token
 
@@ -84,7 +99,12 @@ Per-realm settings live under `auth.realms`:
 | `key` / `require_key` | consumer pre-shared key — [[Roles and Connection Authorization]] |
 | `require_acceptance` | producer admission — [[Roles and Connection Authorization]] |
 | `manager_key` | lets a realm operator approve requests scoped to this realm — [[Authorization Requests]] |
+| `auth_url` / `auth_secret` | realm-scoped external validator (see Token formats above) |
+| `ephemeral` / `expires_at` | disposable realm form — [[Ephemeral Realms]] |
 
 Realms are created implicitly on first use, or explicitly via the
-`add_realm` management command. All of this hot-reloads via the settings
-file and is manageable at runtime — see [[Management Commands]].
+`add_realm` management command — in **permanent** or **ephemeral
+(disposable)** form; see [[Ephemeral Realms]]. All of this hot-reloads via
+the settings file and is manageable at runtime — see [[Management
+Commands]]. Once realm/token data grows, move it to the crash-safe SQLite
+auth store ([[Server Configuration]]).

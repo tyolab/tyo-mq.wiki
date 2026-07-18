@@ -22,17 +22,22 @@ see [[Manager Tools]].
 |---------|--------|--------|
 | `get` | — | current auth + persistence settings (tokens masked to hashes, keys masked to `*_configured` flags) |
 | `set_global_auth` | `enabled` | toggle auth globally |
-| `add_realm` | `realm`, `required?`, `manager_key?`, `key?`, `require_acceptance?` | create a realm |
+| `add_realm` | `realm`, `required?`, `manager_key?`, `key?`, `require_acceptance?`, `ephemeral?`, `ttl?` | create a realm — permanent, or ephemeral/disposable with `ephemeral: true` + `ttl` ([[Ephemeral Realms]]) |
 | `rename_realm` | `from`, `to` | rename a realm (tokens and live state follow) |
+| `remove_realm` | `realm` | full disposal: config, scoped tokens, runtime state, connected sockets, stored messages + DLQ |
+| `set_realm_lifetime` | `realm`, `ephemeral`, `ttl?` | convert between permanent and ephemeral; a fresh `ttl` extends the expiry ([[Ephemeral Realms]]) |
 | `set_realm_auth` | `realm`, `required` | open/close a realm |
 | `set_realm_manager_key` | `realm`, `manager_key` (empty clears) | realm operator credential |
 | `set_realm_key` | `realm`, `key` (empty clears), `require_key?` | consumer pre-shared key |
 | `set_realm_acceptance` | `realm`, `required` | producer admission requirement |
+| `set_external_auth` | `auth_url` (empty clears), `auth_secret?`, `realm?` \| `realm_prefix?` | external token validator — global, or scoped to one realm / a realm prefix (0.14.2; see [[Authentication and Realms]]) |
 | `revoke_token` | `token` \| `token_hash` \| `realm`+`client_id`, `allow_admin?` | revoke issued tokens (admin tokens protected unless `allow_admin`) |
 | `set_persistence` | `storage`, `storage_options` | hot-swap the storage backend |
 
 Settings changes persist to the loaded settings file and propagate to all
-cluster nodes.
+cluster nodes. With the SQLite auth store enabled ([[Server
+Configuration]]), realms/tokens persist as row-level transactions instead
+of file rewrites.
 
 ## Observability commands
 

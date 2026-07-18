@@ -22,6 +22,9 @@ A menu-driven console reading `TYO_MQ_ADMIN_TOKEN` from `.env`:
 11. Reject next request
 ```
 
+"Add realm" asks whether the realm is **ephemeral (disposable)** and for
+its TTL — see [[Ephemeral Realms]].
+
 Flags / environment: `-h host`, `-p port`, `-s protocol`,
 `--env-file`, `--token-env`, or `TYO_MQ_HOST` / `TYO_MQ_PORT` /
 `TYO_MQ_PROTOCOL`.
@@ -34,8 +37,13 @@ the admin token (kept in browser localStorage; commands are signed
 client-side).
 
 **Main tab** — realms (auth toggle, manager key generate/rotate/copy/clear,
-consumer pre-shared key, producer acceptance toggle), pending authorization
-requests (approve/reject with role), issued tokens with revocation.
+consumer pre-shared key, producer acceptance toggle; add-realm form with an
+**Ephemeral** checkbox + TTL, and an `ephemeral · expires …` pill on
+disposable realms — [[Ephemeral Realms]]), pending authorization requests
+(approve/reject with role), issued tokens with revocation, **External
+Auth** (validators listed per scope — global / realm / prefix — with
+edit and scoped remove; the Scope field takes a realm name, a prefix ending
+in `:`, or blank for global), and management API tokens.
 
 **Persistence tab** — view and hot-swap the storage backend
 (memory/sqlite/redis/custom) and default TTL.

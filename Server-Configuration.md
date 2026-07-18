@@ -14,6 +14,7 @@ new Server({
     port: 17352,                       // also settable via start(port)
 
     auth: { enabled: true, /* ... */ },        // [[Authentication and Realms]]
+    auth_store: { filename: 'tyo-mq.auth.sqlite' },  // opt-in SQLite auth store (see below)
     storage: 'memory' | 'sqlite' | 'redis' | require('./my-store'),
     storage_options: { /* backend specific */ },
     ack_timeout: '30s',                // default ACK timeout for subscriptions
@@ -62,6 +63,28 @@ Note: reloads are merge-based — deleting a key directly in the file does not
 remove it from the running server. Use the management commands (e.g.
 `revoke_token`) for removals.
 
+## The SQLite auth store (0.14.1, opt-in)
+
+By default realms/tokens persist by rewriting the whole settings JSON on
+every change. Once that data grows (especially with programmatically
+created [[Ephemeral Realms]]), enable the SQLite auth store:
+
+```json
+{ "auth_store": { "filename": "tyo-mq.auth.sqlite" } }
+```
+
+(or `--auth-store [file]` / `TYO_MQ_AUTH_STORE=true|<file>`; Node 22+.)
+
+Realms, tokens, and management tokens then persist **row-level in SQLite
+(WAL mode)** — every change is a small transaction, and a crash mid-write
+can never truncate or corrupt the data. Migration is automatic: on first
+boot, existing realms/tokens from the file or options are imported; the
+JSON file then keeps only static config (hand-added entries still import on
+reload). Removals — including expired ephemeral realms — are durable across
+restarts. Online backup: `server.backupAuthStore(dest)` (a consistent
+`VACUUM INTO` snapshot, safe while running). Strictly opt-in: without the
+setting, behavior is exactly as before.
+
 ## The stock `server.js` entry point
 
 `npm start` runs a ready-made server wired to environment variables:
@@ -73,6 +96,7 @@ remove it from the running server. Use the management commands (e.g.
 | `TYO_MQ_ADMIN_TOKEN` | the admin token (auto-generated into `.env` if absent) |
 | `TYO_MQ_AUTO_ADMIN_TOKEN=false` | disables admin-token auto-generation |
 | `TYO_MQ_SETTINGS_FILE` | loads + watches this settings file |
+| `TYO_MQ_AUTH_STORE=true` or `<path>` | enables the SQLite auth store (also: `--auth-store [file]`) |
 
 It also configures CORS (`*`), permessage-deflate compression, and
 socket.io v3 compatibility (`allowEIO3`).

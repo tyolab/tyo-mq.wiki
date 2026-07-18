@@ -14,6 +14,7 @@ released as a backwards-compatible minor version:
 | 0.9.x | Phase 6 tier 1 — cluster settings sync over shared Redis (opt-in) |
 | 0.10.x | Phase 5 — opt-in HTTP observability (health, Prometheus metrics, stats, DLQ) |
 | 0.11.x | Phase 6 complete — live cross-node routing, shared authorization requests, DLQ tooling; relicensed MIT → Apache-2.0 |
+| 0.14.x | [[Ephemeral Realms]] (disposable, TTL-swept realm form); opt-in SQLite auth store for realms/tokens ([[Server Configuration]]); realm-/prefix-scoped external auth validators ([[Authentication and Realms]]) |
 | 1.0.0 | All phases stable; semantic versioning from here |
 
 ## Compatibility promises
@@ -22,7 +23,9 @@ released as a backwards-compatible minor version:
 - Every major feature is **opt-in**: auth (`auth.enabled`), durability
   (`durable` per subscription), ACK (per subscription), topics
   (`mode: 'topic'`), groups (`group`), broadcast (produce option), HTTP API
-  (`http_api.enabled`), clustering (`cluster.enabled`). A configuration
+  (`http_api.enabled`), clustering (`cluster.enabled`), the SQLite auth
+  store (`auth_store`), ephemeral realms (`ephemeral` per realm), and
+  scoped external validators (per realm/prefix). A configuration
   that doesn't mention them behaves like the original broker.
 - Default port `17352`, socket.io transport, and the npm package name don't
   change.
