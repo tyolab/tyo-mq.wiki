@@ -31,4 +31,5 @@
 **Reference**
 - [[Protocol Reference]]
 - [[Remote Namespace]]
+- [[Custom Namespaces]]
 - [[Versioning and Roadmap]]

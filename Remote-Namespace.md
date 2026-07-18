@@ -3,7 +3,8 @@
 The `/remote` socket.io namespace provides **one-time-ticket binary
 streaming sessions** — built for remote-control use cases: an *agent*
 streams binary frames (e.g. screen captures) to *viewers*, and viewers send
-input events back to the agent.
+input events back to the agent. Since 0.15.0 it is also the reference
+implementation of the [[Custom Namespaces]] plugin contract.
 
 ## Flow
 

@@ -22,6 +22,7 @@ new Server({
     http_api: { enabled: true },       // [[Observability HTTP API]]
     cluster: { enabled: true },        // [[Clustering]]
     remote: { ticket_ttl_ms: 60000 },  // [[Remote Namespace]]
+    namespaces: { '/collab': { module: './collab.js' } },  // [[Custom Namespaces]]
 })
 ```
 
