@@ -25,6 +25,7 @@
 **Operations**
 - [[Management Commands]]
 - [[Manager Tools]]
+- [[Rate Limits and Quotas]]
 - [[Observability HTTP API]]
 - [[Clustering]]
 

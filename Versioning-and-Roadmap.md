@@ -16,6 +16,7 @@ released as a backwards-compatible minor version:
 | 0.11.x | Phase 6 complete — live cross-node routing, shared authorization requests, DLQ tooling; relicensed MIT → Apache-2.0 |
 | 0.14.x | [[Ephemeral Realms]] (disposable, TTL-swept realm form); opt-in SQLite auth store for realms/tokens ([[Server Configuration]]); realm-/prefix-scoped external auth validators ([[Authentication and Realms]]); config-driven [[Remote Namespace]] relay with WebRTC signaling + catch-all |
 | 0.15.x | [[Custom Namespaces]] — pluggable socket.io namespaces from operator modules; `/remote` refactored onto the same contract |
+| 0.16.x | [[Rate Limits and Quotas]] — opt-in abuse protection: per-socket/per-IP token buckets, registration/subscription/queue quotas, per-realm overrides |
 | 1.0.0 | All phases stable; semantic versioning from here |
 
 ## Compatibility promises

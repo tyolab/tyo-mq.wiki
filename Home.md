@@ -37,6 +37,7 @@ producer.produce('temperature', { celsius: 21.5 });
 | **Routing** | MQTT-style topic wildcards (`+`, `#`), consumer groups (round-robin), realm and group broadcast |
 | **Observability** | Opt-in HTTP API: health, Prometheus metrics, live stats, DLQ inspection |
 | **Management** | Signed socket commands (admin token never crosses the wire), interactive CLI, web manager UI |
+| **Abuse protection** | Opt-in [[Rate Limits and Quotas|rate limits & quotas]]: per-socket/per-IP token buckets, registration and queue quotas, per-realm overrides |
 | **Clustering** | Multi-node deployment over one shared Redis: settings sync, cross-node routing, shared authorization requests |
 | **Remote streaming** | `/remote` namespace for one-time-ticket binary streaming sessions (screen frames, input relay) |
 

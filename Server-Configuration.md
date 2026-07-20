@@ -23,6 +23,7 @@ new Server({
     cluster: { enabled: true },        // [[Clustering]]
     remote: { ticket_ttl_ms: 60000 },  // [[Remote Namespace]]
     namespaces: { '/collab': { module: './collab.js' } },  // [[Custom Namespaces]]
+    limits: { messages_per_second: 20 },   // [[Rate Limits and Quotas]]
 })
 ```
 
