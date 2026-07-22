@@ -62,3 +62,16 @@ Free-for-all server that stays healthy: the block above as-is, plus
 memory storage with a short `default_ttl`, a modest `maxHttpBufferSize`
 (payload size cap), [[Ephemeral Realms]] for self-serve isolation, and
 auth enabled with an open `default` realm. See [[Server Configuration]].
+
+Give the provisioning service an **`ephemeral_only` management token**
+(0.16.1) so it can never mint permanent realms, whatever it asks for:
+
+```json
+"management_tokens": [
+  { "token": "<random>", "realm_prefix": "trymq:", "ephemeral_only": true, "max_ttl": "7d" }
+]
+```
+
+Every realm created through `POST /api/realms` with that token is forced
+ephemeral, with requested TTLs capped at `max_ttl` — the cleanup
+guarantee holds even if the provisioner is buggy or its token leaks.

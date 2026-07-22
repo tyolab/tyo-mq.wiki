@@ -18,7 +18,7 @@ without the option, no HTTP endpoint exists at all.
 | `GET /api/metrics` | Bearer admin token¹ | Prometheus text format |
 | `GET /api/stats` | Bearer admin token | per-realm producer/consumer totals + online counts, subscription counts, current connections, cluster node id |
 | `GET /api/realms/{realm}/dlq` | Bearer admin token | `{ realm, entries: [...] }` dead-letter contents |
-| `POST /api/realms` | Bearer **management token** (prefix-scoped) | create a realm under the token's `realm_prefix` (or rotate its `manager_key`); accepts `{realm, manager_key, ephemeral?, ttl?}` and returns `{ok, realm, created, manager_key_configured, ephemeral, expires_at}` — see [[Ephemeral Realms]] |
+| `POST /api/realms` | Bearer **management token** (prefix-scoped) | create a realm under the token's `realm_prefix` (or rotate its `manager_key`); accepts `{realm, manager_key, ephemeral?, ttl?}`; tokens marked `ephemeral_only` always create ephemeral realms with TTL capped at their `max_ttl` (0.16.1) and returns `{ok, realm, created, manager_key_configured, ephemeral, expires_at}` — see [[Ephemeral Realms]] |
 
 ¹ When server auth is disabled, no token is required anywhere. Set
 `http_api.metrics_auth: false` to open `/api/metrics` for scrapers that
