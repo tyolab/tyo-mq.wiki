@@ -62,9 +62,39 @@ manager key instead of the admin token). See [[Authorization Requests]].
 
 ## Scope rules
 
-- **Admin token** — everything, every realm.
-- **Realm manager key** — `AUTHORIZATION_NEXT` / `AUTHORIZATION_DECIDE`
-  for its own realm only; all `AUTH_MANAGEMENT_COMMAND`s are refused.
+- **Admin token** — everything, every realm; never rate- or TTL-capped.
+- **Realm manager key** — signs, **for its own realm only**:
+  - `AUTHORIZATION_NEXT` / `AUTHORIZATION_DECIDE` (approve publishers), and
+  - since **0.17.0**, a whitelisted subset of `AUTH_MANAGEMENT_COMMAND`:
+    `set_realm_lifetime`, `set_realm_key`, `set_realm_acceptance`.
+
+  Every other command, and any attempt to name `default`, `*`, or another
+  realm, is refused (`401`). This lets a realm owner run their own realm from
+  their own tooling — extend its lifespan, rotate its pre-shared key, toggle
+  producer approval — without ever holding the global admin token.
+
+### Realm-scoped management commands (0.17.0)
+
+The broker tries a realm-signed proof only **after** the admin proof fails,
+and only for a whitelisted command. Sign with the realm's manager key instead
+of the admin token — the same `authManagementCommand` wrapper:
+
+```javascript
+await Authorization.authManagementCommand(realmManagerKey, {
+    command: 'set_realm_lifetime', realm: 'trymq:acme:staging', ttl: '7d'
+}, { host, port, protocol });
+```
+
+Two guarantees keep a realm owner inside their lane:
+
+- **Scoped response** — a realm-signed call gets back only its own realm's
+  settings (`{ ok, realm, settings: { realms: { <that realm>: … } } }`), never
+  the whole broker's realm list.
+- **Capped lifetime** — a realm-signed `set_realm_lifetime` is clamped to the
+  limits of the management token that provisioned the realm's prefix: an
+  `ephemeral_only` prefix forbids converting the realm to permanent, and
+  `max_ttl` caps how far the expiry may be pushed out ([[Ephemeral Realms]]).
+  Admin-signed calls are never capped.
 
 ## Errors
 

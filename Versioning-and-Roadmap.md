@@ -17,6 +17,7 @@ released as a backwards-compatible minor version:
 | 0.14.x | [[Ephemeral Realms]] (disposable, TTL-swept realm form); opt-in SQLite auth store for realms/tokens ([[Server Configuration]]); realm-/prefix-scoped external auth validators ([[Authentication and Realms]]); config-driven [[Remote Namespace]] relay with WebRTC signaling + catch-all |
 | 0.15.x | [[Custom Namespaces]] — pluggable socket.io namespaces from operator modules; `/remote` refactored onto the same contract |
 | 0.16.x | [[Rate Limits and Quotas]] — opt-in abuse protection: per-socket/per-IP token buckets, registration/subscription/queue quotas, per-realm overrides |
+| 0.17.x | Realm-scoped management commands — a realm's own manager key can sign `set_realm_lifetime`, `set_realm_key`, `set_realm_acceptance` for its own realm (extend its lifespan, rotate its key, toggle approval) without the global admin token; realm-signed lifetime changes are capped by the provisioning token's `ephemeral_only` / `max_ttl` ([[Management Commands]], [[Ephemeral Realms]]) |
 | 1.0.0 | All phases stable; semantic versioning from here |
 
 ## Compatibility promises

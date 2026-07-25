@@ -51,6 +51,13 @@ server startup, so a realm disappears at most ~60 s after `expires_at`.
 - `remove_realm` performs the same full disposal immediately, for either
   form.
 
+Since **0.17.0** the realm's **own manager key** can sign `set_realm_lifetime`
+(no admin token needed) — a realm owner extends or reshapes their own realm's
+lifespan directly, scoped to that realm alone. When signed with a realm key the
+change is clamped to the provisioning token's limits: an `ephemeral_only`
+prefix keeps the realm disposable, and `max_ttl` caps how far the expiry can be
+pushed out. Admin-signed calls stay uncapped. See [[Management Commands]].
+
 ## What callers must handle
 
 - **Expiry is a hard stop** — sockets are force-disconnected and
