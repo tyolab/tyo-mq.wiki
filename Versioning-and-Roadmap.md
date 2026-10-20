@@ -18,7 +18,12 @@ released as a backwards-compatible minor version:
 | 0.15.x | [[Custom Namespaces]] — pluggable socket.io namespaces from operator modules; `/remote` refactored onto the same contract |
 | 0.16.x | [[Rate Limits and Quotas]] — opt-in abuse protection: per-socket/per-IP token buckets, registration/subscription/queue quotas, per-realm overrides |
 | 0.17.x | Realm-scoped management commands — a realm's own manager key can sign `set_realm_lifetime`, `set_realm_key`, `set_realm_acceptance` for its own realm (extend its lifespan, rotate its key, toggle approval) without the global admin token; realm-signed lifetime changes are capped by the provisioning token's `ephemeral_only` / `max_ttl` ([[Management Commands]], [[Ephemeral Realms]]) |
-| 1.0.0 | All phases stable; semantic versioning from here |
+| 1.0.x | All phases stable; semantic versioning from here. [[E2EE Payloads]] — client-library payload encryption (`ecdh-es-p256-a256gcm`, broker-blind, cross-language vectors) + broker key directory; Signal **prekey directory** (`PREKEY_PUBLISH` / `PREKEY_TAKE`); **sealed sender** (certificate minting, per-recipient UAK, `SEALED_DELIVER`, offline store-and-forward) ([[Sealed Sender and Push Wake]]); error-tolerant Redis with SQLite fallback |
+| 1.1.x | **Push wake** — contentless FCM / APNs / UnifiedPush wake for offline recipients, SSRF-guarded, multi-transport, multi-project; opt-in ntfy-style HTTP pub/sub surface (`POST /pub`, SSE `GET /sub` with resume) |
+| 1.2.x | **TYO Notify** — ntfy-compatible push notification service (`/notify/{topic}` publish/subscribe, phone push with content or wake delivery) |
+| 1.3.x | Sealed hardening — guaranteed-once `SEALED_SUBSCRIBE` drain (ack mode), per-recipient inbound cap |
+| 1.4.x | Offline **JWKS** validator mode for prefix-scoped external validators; connection identity bound to the token's identity claim ([[Authentication and Realms]]) |
+| master (post-1.4.0) | Notify private topics, actions, status boards and the `tyo-notify` CLI; durable prekey directory, UAK registry and push registry; `DUPLICATE_REGISTRATION` holder signal; per-message `wake` kinds + `set_realm_push`; lost-ack requeue for online sealed delivery; pre-shared keys and management tokens **hashed at rest**, `grace` rotation for realm and manager keys ([[Secrets and Key Rotation]]); `set_realm_push` realm-scoped; `PUSH_WAKE_STATS`; `scripts/admin-command.js`; `TYO_MQ_LOG_LEVEL` |
 
 ## Compatibility promises
 
@@ -27,8 +32,11 @@ released as a backwards-compatible minor version:
   (`durable` per subscription), ACK (per subscription), topics
   (`mode: 'topic'`), groups (`group`), broadcast (produce option), HTTP API
   (`http_api.enabled`), clustering (`cluster.enabled`), the SQLite auth
-  store (`auth_store`), ephemeral realms (`ephemeral` per realm), and
-  scoped external validators (per realm/prefix). A configuration
+  store (`auth_store`), ephemeral realms (`ephemeral` per realm),
+  scoped external validators (per realm/prefix), payload encryption (per
+  produce / per-realm `e2ee` policy), sealed sender (`TYO_MQ_SEALED_*`), push
+  wake (`TYO_MQ_PUSH_TRANSPORT`), the HTTP pub/sub and Notify surfaces
+  (`TYO_MQ_HTTP_PUBLISH_ENABLED`, `TYO_MQ_NOTIFY`). A configuration
   that doesn't mention them behaves like the original broker.
 - Default port `17352`, socket.io transport, and the npm package name don't
   change.

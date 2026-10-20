@@ -27,6 +27,18 @@ A pre-constructed `mq.factory` (no options) is also provided for quick
 same-origin experiments. In module bundlers, `require('tyo-mq')` works like
 Node.
 
+## Encryption in the browser
+
+The bundle carries the WebCrypto implementation of the E2EE suite
+(`lib/e2ee-browser.js`, selected by the package's `browser` field), byte-for-byte
+compatible with Node. Two differences follow from WebCrypto being asynchronous:
+`produce(…, { encryptTo })` returns a Promise in the browser, and the resolver's
+private key must be a `CryptoKey`, a JWK, or `{ privateKey, publicKey }` — a bare
+scalar cannot be imported without its public point. A frame whose `enc` is not
+this suite's envelope (another scheme, or a bare `enc: true`) is delivered
+untouched with the raw frame as the handler's 4th argument ([[E2EE Payloads]]).
+Requires tyo-mq-client 0.2.1+.
+
 ## Rebuilding the bundle
 
 ```bash

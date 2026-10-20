@@ -12,6 +12,9 @@
 - [[Ephemeral Realms]]
 - [[Roles and Connection Authorization]]
 - [[Authorization Requests]]
+- [[E2EE Payloads]]
+- [[Sealed Sender and Push Wake]]
+- [[Secrets and Key Rotation]]
 
 **Delivery**
 - [[Persistence and Durable Delivery]]

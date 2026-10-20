@@ -49,6 +49,8 @@ producer.produce('temperature', { celsius: 21.5 });
 - **Need delivery guarantees?** → [[Persistence and Durable Delivery]], [[ACK, Retry and the Dead Letter Queue]]
 - **Routing patterns?** → [[Topics and Wildcards]], [[Consumer Groups]], [[Broadcast]]
 - **Running a fleet?** → [[Clustering]], [[Observability HTTP API]]
+- **Private messaging / mobile?** → [[E2EE Payloads]], [[Sealed Sender and Push Wake]]
+- **Rotating a key or token?** → [[Secrets and Key Rotation]]
 - **Wire-level details?** → [[Protocol Reference]]
 
 All features beyond basic pub/sub are **opt-in** — a default server behaves

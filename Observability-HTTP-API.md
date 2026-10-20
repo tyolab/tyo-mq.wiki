@@ -46,6 +46,19 @@ tyo_mq_ack_timeout_total{realm}                           counter
 Counters are in-memory and reset on restart — normal for Prometheus
 counters (use `rate()`/`increase()`).
 
+Added since 1.0:
+
+```
+tyo_mq_rate_limited_total{reason}                         counter  (see Rate Limits and Quotas)
+tyo_mq_sse_connections_total{realm}                       counter  (HTTP SSE subscribers, opt-in surface)
+tyo_mq_notify_sub_connections_total                       counter  (TYO Notify subscribers)
+tyo_mq_push_wake_total{realm,kind,outcome}                counter  (push-wake decisions: kind = alert|silent|suppressed, outcome = sent|coalesced|no-endpoints|…)
+```
+
+Per-identity detail for the push counters is available over the socket with
+`PUSH_WAKE_STATS` ([[Sealed Sender and Push Wake]]) — kept off `/api/metrics`
+on purpose, since identities would be an unbounded label.
+
 ## Design notes
 
 - The surface is **read-only by design**, with one deliberate exception:

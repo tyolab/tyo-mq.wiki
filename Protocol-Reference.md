@@ -76,6 +76,27 @@ Nonces are single-use; timestamps valid for ±5 minutes.
 | `frame` | agent→viewers | binary frame |
 | `input.mouse`, `input.keyboard` | viewer→agent | input event objects |
 
+## Encryption, sealed sender, push wake (opt-in)
+
+Full semantics in [[E2EE Payloads]] and [[Sealed Sender and Push Wake]].
+
+| Event | Dir | Payload |
+|-------|-----|---------|
+| `PRODUCE` (`enc`) | C→S | `{ …, enc: { v, alg, epk, iv, kid }, message: <b64> }` — encrypted payload; `wake?: "alert" \| "silent" \| false` push-wake hint |
+| `KEY_PUBLISH` | C→S | `{ identity, key_id, alg, public_key }` |
+| `KEY_LOOKUP` | C→S | `{ identity }` → `{ keys: [...] }` |
+| `PREKEY_PUBLISH` | C→S | `{ identity, identity_key, registration_id, device_id, signed_prekey(_id,_sig), kyber_prekey(_id,_sig), one_time_prekeys }` → `{ ok, one_time_available }` |
+| `PREKEY_TAKE` | C→S | `{ identity }` → bundle + one consumed one-time prekey, `one_time_remaining` |
+| `PREKEY_STATS` | C→S | `{ identity? }` → `{ has_bundle, pool_size, updated_at }` per identity |
+| `SEALED_CERT_REQUEST` | C→S | `{ identity, identity_key, device_id }` → `{ sender_cert, server_cert }` |
+| `SEALED_UAK_SET` | C→S | `{ identity, mode, uak? }` → `{ ok, mode, durable }` |
+| `SEALED_DELIVER` | C→S | `{ to: { realm, identity }, uak?, blob, msg_id?, wake? }` → `{ ok, delivered }` |
+| `SEALED_MESSAGE` | S→C | `{ blob, msg_id, queue_id? }` — acked by the client in ack mode |
+| `SEALED_SUBSCRIBE` | C→S | `{ identity, ack?: true }` → `{ replayed, dead, pending, more }` |
+| `PUSH_REGISTER` / `PUSH_UNREGISTER` | C→S | `{ identity, transport, token \| endpoint, app_id?, env? }` → `{ ok, transport, count }` |
+| `PUSH_WAKE_STATS` | C→S | `{ identity? }` → per-recipient / per-sender wake tally |
+| `DUPLICATE_REGISTRATION` | S→C | `{ name, realm, rejected_id, rejected_socket, at }` — to the live holder when a distinct instance tried its name |
+
 ## HTTP (opt-in)
 
 `GET /health`, `GET /api/metrics`, `GET /api/stats`,
