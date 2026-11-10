@@ -41,7 +41,7 @@ With auth enabled, every other event below requires a successful
 | Event | Direction | Payload |
 |-------|-----------|---------|
 | `SUBSCRIBE` | C→S | `{ event, producer, consumer, id?, scope?, durable?, consumer_id?, ack?, manual_ack?, ack_timeout?, retry?, mode?: 'topic', group? }` — `producer: "TYO-MQ-ALL"` means any producer |
-| `UNSUBSCRIBE` | C→S | subscription event string |
+| `UNSUBSCRIBE` | C→S | `{ event, producer, consumer, scope? }` — the same addressing fields as `SUBSCRIBE`; the broker derives the event string. Socket.io ack: `{ ok: true, removed, event }` or `{ ok: false, reason: 'not_subscribed' \| 'bad_request' }`. Removes the subscription, drops the consumer→producer link when nothing else references it, frees the quota slot. Broker ≥ 1.5.0 — earlier brokers silently ignored UNSUBSCRIBE for named consumers (the raw-string form was keyed by socket id) |
 | `CONSUME-<eventStr>` | S→C | `{ event, message, from, msgId?, msg_id?, delivery_attempt? }` — `eventStr` is the lowercased `producer-event` subscription string |
 | `CONSUME_CHUNK` | S→C | `{ transferId, event, index, total, data }` — large outbound messages |
 | `ACK` | C→S (ack) | `{ msgId }` |

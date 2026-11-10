@@ -23,7 +23,8 @@ released as a backwards-compatible minor version:
 | 1.2.x | **TYO Notify** — ntfy-compatible push notification service (`/notify/{topic}` publish/subscribe, phone push with content or wake delivery) |
 | 1.3.x | Sealed hardening — guaranteed-once `SEALED_SUBSCRIBE` drain (ack mode), per-recipient inbound cap |
 | 1.4.x | Offline **JWKS** validator mode for prefix-scoped external validators; connection identity bound to the token's identity claim ([[Authentication and Realms]]) |
-| master (post-1.4.0) | Notify private topics, actions, status boards and the `tyo-notify` CLI; durable prekey directory, UAK registry and push registry; `DUPLICATE_REGISTRATION` holder signal; per-message `wake` kinds + `set_realm_push`; lost-ack requeue for online sealed delivery; pre-shared keys and management tokens **hashed at rest**, `grace` rotation for realm and manager keys ([[Secrets and Key Rotation]]); `set_realm_push` realm-scoped; `PUSH_WAKE_STATS`; `scripts/admin-command.js`; `TYO_MQ_LOG_LEVEL` |
+| 1.5.x | `UNSUBSCRIBE` object form (`{ event, producer, consumer, scope? }`, acked) with full server-side cleanup — previously a silent no-op for named consumers ([[Consumers and Subscriptions]], [[Protocol Reference]]) |
+| master (post-1.5.0) | Notify private topics, actions, status boards and the `tyo-notify` CLI; durable prekey directory, UAK registry and push registry; `DUPLICATE_REGISTRATION` holder signal; per-message `wake` kinds + `set_realm_push`; lost-ack requeue for online sealed delivery; pre-shared keys and management tokens **hashed at rest**, `grace` rotation for realm and manager keys ([[Secrets and Key Rotation]]); `set_realm_push` realm-scoped; `PUSH_WAKE_STATS`; `scripts/admin-command.js`; `TYO_MQ_LOG_LEVEL` |
 
 ## Compatibility promises
 

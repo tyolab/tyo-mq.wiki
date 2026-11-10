@@ -76,12 +76,29 @@ for you.
 ## Unsubscribing
 
 ```javascript
-consumer.unsubscribe('temperature', 'weather-station');  // one subscription
-consumer.clearSubscriptions();                           // all consume handlers
+consumer.unsubscribe('temperature', 'weather-station', (err, ack) => {
+  // ack: { ok: true, removed: 1, event: 'weather-station-temperature' }
+  //   or { ok: false, reason: 'not_subscribed' }
+});
+consumer.clearSubscriptions();   // all LOCAL consume handlers only
 ```
 
+`unsubscribe()` undoes everything `subscribe()` set up: the local handler,
+the automatic re-subscribe on reconnect, **and the broker-side entry** (it
+sends `UNSUBSCRIBE` with the same `{ event, producer, consumer }` the
+subscription was made with). The broker removes the subscription, drops the
+consumer→producer link when no other subscription of that consumer still
+uses it, and frees the [[Rate Limits and Quotas|quota]] slot.
+
+Requires broker ≥ 1.5.0 and client ≥ 0.2.2. Before that, `UNSUBSCRIBE` was
+a silent no-op for named consumers (the broker keyed the delete by socket id
+while subscriptions are stored by consumer name), so every ended
+subscription stayed registered. Release short-lived per-topic subscriptions
+explicitly — they are deliberately **not** removed on disconnect.
+
 Losing the connection does **not** unsubscribe — subscriptions are part of
-the server-side registry and survive disconnects by design.
+the server-side registry and survive disconnects by design, so a reconnecting
+consumer gets its routing back without re-subscribing.
 
 ## Authentication
 
