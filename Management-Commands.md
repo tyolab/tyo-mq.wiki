@@ -113,7 +113,9 @@ Two guarantees keep a realm owner inside their lane:
 
 Not management commands — no proof needed, scoped to the caller's realm, and
 they never return key material: `PREKEY_STATS` (prekey directory: bundle
-present, pool size per identity — [[E2EE Payloads]]) and `PUSH_WAKE_STATS`
+present, pool size per identity — [[E2EE Payloads]]), `SUBSCRIPTIONS` (the realm's
+live pub/sub routing table — who is subscribed to what, with what options, and
+whether the consumer is online; [[Consumers and Subscriptions]]) and `PUSH_WAKE_STATS`
 (push-wake decisions per recipient and per sender — [[Sealed Sender and Push Wake]]).
 
 ## Errors

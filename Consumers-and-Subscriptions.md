@@ -100,6 +100,16 @@ Losing the connection does **not** unsubscribe — subscriptions are part of
 the server-side registry and survive disconnects by design, so a reconnecting
 consumer gets its routing back without re-subscribing.
 
+## Inspecting the routing table
+
+`SUBSCRIPTIONS` is a read-only, acked diagnostic (same family as
+`PREKEY_STATS`): any authenticated socket can ask for its own realm's live
+subscription table — per consumer, whether it is online, which producers it is
+linked to, and each subscription's event string and options. Filter with
+`{ consumer: 'name' }` or `{ event: 'substring' }`. Use it to answer "is X
+actually subscribed to Y right now?" without reading broker internals. Never
+returns message content. Broker ≥ 1.5.1 ([[Protocol Reference]]).
+
 ## Authentication
 
 With auth enabled, the subscribing socket needs the `consumer`, `both`,

@@ -95,6 +95,7 @@ Full semantics in [[E2EE Payloads]] and [[Sealed Sender and Push Wake]].
 | `SEALED_SUBSCRIBE` | C→S | `{ identity, ack?: true }` → `{ replayed, dead, pending, more }` |
 | `PUSH_REGISTER` / `PUSH_UNREGISTER` | C→S | `{ identity, transport, token \| endpoint, app_id?, env? }` → `{ ok, transport, count }` |
 | `PUSH_WAKE_STATS` | C→S | `{ identity? }` → per-recipient / per-sender wake tally |
+| `SUBSCRIPTIONS` | C→S | `{ consumer?, event? }` → the caller's realm's live routing table: per consumer `online`, `linked_producers`, and each subscription's `event`, `producers`, `durable`, `ack_required`, `group`, `mode`, `topic_pattern`; plus `limits` when quotas are on. Metadata only, acked. Broker ≥ 1.5.1 |
 | `DUPLICATE_REGISTRATION` | S→C | `{ name, realm, rejected_id, rejected_socket, at }` — to the live holder when a distinct instance tried its name |
 
 ## HTTP (opt-in)
