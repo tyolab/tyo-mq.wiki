@@ -15,6 +15,7 @@ new Server({
 
     auth: { enabled: true, /* ... */ },        // [[Authentication and Realms]]
     auth_store: { filename: 'tyo-mq.auth.sqlite' },  // opt-in SQLite auth store (see below)
+    subscription_store: { filename: 'tyo-mq.subscriptions.sqlite' }, // durable routing table (1.6.0, on by default; false disables)
     storage: 'memory' | 'sqlite' | 'redis' | require('./my-store'),
     storage_options: { /* backend specific */ },
     ack_timeout: '30s',                // default ACK timeout for subscriptions
@@ -64,6 +65,17 @@ to it**, so they survive restarts.
 Note: reloads are merge-based — deleting a key directly in the file does not
 remove it from the running server. Use the management commands (e.g.
 `revoke_token`) for removals.
+
+## The SQLite subscription store (1.6.0, on by default)
+
+Named consumers' subscriptions are written through to
+`tyo-mq.subscriptions.sqlite` (owner-only, WAL) and hydrated at boot with the
+consumer offline, so guaranteed delivery and push wake keep working for
+consumers that have not reconnected since a restart ([[Consumers and
+Subscriptions]]). Needs Node 22+ (`node:sqlite`); without it, or with
+`"subscription_store": false`, the table is in-memory only as before 1.6.0.
+Relocate with `{ "subscription_store": { "filename": "/var/lib/tyo-mq/subs.sqlite" } }`.
+Anonymous (socket-id) consumers are never persisted.
 
 ## The SQLite auth store (0.14.1, opt-in)
 

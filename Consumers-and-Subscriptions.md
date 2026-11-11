@@ -100,6 +100,19 @@ Losing the connection does **not** unsubscribe — subscriptions are part of
 the server-side registry and survive disconnects by design, so a reconnecting
 consumer gets its routing back without re-subscribing.
 
+## Durable subscriptions (broker ≥ 1.6.0)
+
+The routing table itself is persisted: every **named** consumer's
+subscriptions (event, producer link, scope, durable/ack/group/mode options)
+are written through to a SQLite file (`tyo-mq.subscriptions.sqlite` by
+default, owner-only) and hydrated at boot with the consumer marked offline.
+So after a broker restart, a `guaranteed` message to a consumer that has not
+reconnected yet is still **enqueued for it and still wakes it** — before 1.6.0
+the broker simply did not know such a consumer existed until it re-subscribed,
+and the message was dropped with no trace. Anonymous (socket-id) consumers are
+never persisted. Configure with `subscription_store: { filename }` or disable
+with `subscription_store: false` ([[Server Configuration]]).
+
 ## Inspecting the routing table
 
 `SUBSCRIPTIONS` is a read-only, acked diagnostic (same family as

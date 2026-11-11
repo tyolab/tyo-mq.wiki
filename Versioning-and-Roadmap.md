@@ -24,7 +24,8 @@ released as a backwards-compatible minor version:
 | 1.3.x | Sealed hardening — guaranteed-once `SEALED_SUBSCRIBE` drain (ack mode), per-recipient inbound cap |
 | 1.4.x | Offline **JWKS** validator mode for prefix-scoped external validators; connection identity bound to the token's identity claim ([[Authentication and Realms]]) |
 | 1.5.x | `UNSUBSCRIBE` object form (`{ event, producer, consumer, scope? }`, acked) with full server-side cleanup — previously a silent no-op for named consumers ([[Consumers and Subscriptions]], [[Protocol Reference]]) |
-| master (post-1.5.0) | Notify private topics, actions, status boards and the `tyo-notify` CLI; durable prekey directory, UAK registry and push registry; `DUPLICATE_REGISTRATION` holder signal; per-message `wake` kinds + `set_realm_push`; lost-ack requeue for online sealed delivery; pre-shared keys and management tokens **hashed at rest**, `grace` rotation for realm and manager keys ([[Secrets and Key Rotation]]); `set_realm_push` realm-scoped; `PUSH_WAKE_STATS`; `scripts/admin-command.js`; `TYO_MQ_LOG_LEVEL` |
+| 1.6.x | **Durable subscriptions** — the plaintext routing table persists across restarts, so guaranteed delivery and push wake reach consumers that have not reconnected since a deploy ([[Consumers and Subscriptions]]); `SUBSCRIPTIONS` diagnostic (1.5.1) |
+| master (post-1.6.0) | Notify private topics, actions, status boards and the `tyo-notify` CLI; durable prekey directory, UAK registry and push registry; `DUPLICATE_REGISTRATION` holder signal; per-message `wake` kinds + `set_realm_push`; lost-ack requeue for online sealed delivery; pre-shared keys and management tokens **hashed at rest**, `grace` rotation for realm and manager keys ([[Secrets and Key Rotation]]); `set_realm_push` realm-scoped; `PUSH_WAKE_STATS`; `scripts/admin-command.js`; `TYO_MQ_LOG_LEVEL` |
 
 ## Compatibility promises
 
