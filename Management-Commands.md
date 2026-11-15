@@ -38,6 +38,7 @@ The ack is printed with key / token / secret fields redacted.
 | `set_realm_key` | `realm`, `key?`, `require_key?`, `grace?` | the realm's pre-shared key (stored hashed); `grace` keeps the previous key accepted for the window; `require_key: true` with no key = tokens-only realm |
 | `set_realm_e2ee` | `realm`, `e2ee: off \| opportunistic \| required` | payload-encryption policy; anything but `off` enables sealed sender ([[E2EE Payloads]]) |
 | `set_realm_push` | `realm`, `default_wake: silent \| alert`, `alert?: { title, body, collapse_id, thread_id, extra }` | push-wake default for hint-less messages + the generic alert copy ([[Sealed Sender and Push Wake]]) |
+| `set_realm_routing` | `realm`, `direct: true \| false` | **direct routing** (1.7.0): a message carrying `to` is delivered, enqueued and woken only for the consumer named by `to`; SSE fan-out/history skip it. Off: `to` is pass-through and the message fans out to every subscriber ([[Producers]]) |
 | `add_management_token` | `token`, `realm_prefix`, `ephemeral_only?`, `max_ttl?` | prefix-scoped bearer for `POST /api/realms`; stored as `token_hash` |
 | `revoke_management_token` | `token_hash` | the hash `get` shows |
 | `set_realm_key` | `realm`, `key` (empty clears), `require_key?` | consumer pre-shared key |
@@ -89,7 +90,7 @@ manager key instead of the admin token). See [[Authorization Requests]].
 
 The broker tries a realm-signed proof only **after** the admin proof fails,
 and only for a whitelisted command: `set_realm_lifetime`, `set_realm_key`,
-`set_realm_acceptance`, `set_realm_e2ee`, `set_realm_push`. Sign with the realm's manager key instead
+`set_realm_acceptance`, `set_realm_e2ee`, `set_realm_push`, `set_realm_routing`. Sign with the realm's manager key instead
 of the admin token — the same `authManagementCommand` wrapper:
 
 ```javascript

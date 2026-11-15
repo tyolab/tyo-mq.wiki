@@ -47,6 +47,23 @@ currently offline — even subscribers that did not opt into `durable`
 subscriptions. Use it for messages that must not be lost regardless of how
 the consumer subscribed.
 
+### Direct addressing (`to`)
+
+`produce(event, data, options, to)` puts the recipient's consumer name in the
+frame as `to`. By default the broker treats `to` as **pass-through metadata**:
+the message still fans out to every subscriber of the event (each consumer
+filters client-side), and with `guaranteed` every offline subscriber gets a
+durable copy and a push wake. For a realm whose messages are private between
+two parties that is the wrong shape — every device sees who is messaging whom.
+
+Turn on **direct routing** for the realm (`set_realm_routing { realm, direct:
+true }`, broker ≥ 1.7.0 — [[Management Commands]]) and a `to`-addressed message
+reaches **only** the consumer whose name equals `to`: live if it is connected,
+durably enqueued (and woken) if not — including after a broker restart, via
+the durable subscription table — and never recorded for HTTP-SSE catch-up. An
+unknown `to` reaches no one. Messages without `to` are unaffected, and so are
+realms that have not opted in. No client flag: sending `to` is the opt-in.
+
 ## Subscription awareness
 
 Producers are told who listens to them:
