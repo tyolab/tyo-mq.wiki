@@ -14,6 +14,7 @@
 - [[Authorization Requests]]
 - [[E2EE Payloads]]
 - [[Sealed Sender and Push Wake]]
+* [[TYO Notify]]
 - [[Secrets and Key Rotation]]
 
 **Delivery**

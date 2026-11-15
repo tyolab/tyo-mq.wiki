@@ -50,6 +50,7 @@ producer.produce('temperature', { celsius: 21.5 });
 - **Routing patterns?** → [[Topics and Wildcards]], [[Consumer Groups]], [[Broadcast]]
 - **Running a fleet?** → [[Clustering]], [[Observability HTTP API]]
 - **Private messaging / mobile?** → [[E2EE Payloads]], [[Sealed Sender and Push Wake]]
+- [[TYO Notify]] — ntfy-compatible push: publish/subscribe, phone push, private topics, publisher tokens, Status Boards
 - **Rotating a key or token?** → [[Secrets and Key Rotation]]
 - **Wire-level details?** → [[Protocol Reference]]
 

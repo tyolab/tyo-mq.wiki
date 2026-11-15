@@ -1,0 +1,114 @@
+# TYO Notify
+
+TYO Notify is tyo-mq's ntfy-compatible push-notification surface: an HTTP
+publish/subscribe API at `/notify/{topic}`, phone push (FCM / APNs) with or
+without content, private (claimed) topics, Status Boards, and — since 1.8.0 —
+a code-delivery channel used by TYO ID for sign-in codes. Production:
+`https://mq.tyo.com.au/notify/…` (the store-tw-vm broker) and
+`https://freemq.tyo.com.au/notify/…` (the trymq playground broker). Enable with
+`notify: { enabled: true }` in the broker settings.
+
+## Publish
+
+```
+POST|PUT /notify/{topic}            body = message text; options in headers
+POST     /notify                    JSON body: { topic, message, title?, priority?, tags?, click?, actions?, time?, expires?, push?, delivery? }
+```
+
+| header / field | meaning |
+|---|---|
+| `Title`, `Priority` (1–5), `Tags`, `Click`, `Markdown` | ntfy-compatible message fields |
+| `X-Tyo-Time` / `time` | producer's generation time (unix seconds); otherwise receipt time |
+| `X-Tyo-Push` / `push` | `wake` (default — contentless push, the app fetches on open), `content` (title/body in the push), `off` |
+| `X-Tyo-Expires` / `expires` | **1.8.0** — seconds from now or absolute unix seconds; future, ≤ 7 days. Carried as `expires` on the message and the push payload; never replayed from `?since=` once past |
+| `X-Tyo-Delivery: wait` / `delivery=wait` | **1.8.0** — the 200 response waits (≤ 4 s) for the push fan-out and adds `delivery` (below) |
+| `Cache: no` | deliver live, skip the `?since=` ring |
+| `Authorization: Bearer <publish token>` | required once a topic is **claimed** |
+
+The response is the published message object (ntfy shape: `id, time, event, topic, message, title?, priority?, tags?, expires?`), plus, with `delivery=wait`:
+
+```json
+"delivery": { "sse": 1,
+              "push": { "targeted": 2, "accepted": 1, "failed": [{"transport":"apns","reason":"gone"}] },
+              "timed_out": false }
+```
+
+`accepted` means the transport (APNs/FCM) took the message — **not** that the
+device rendered it. A stale endpoint stays `accepted` until the transport
+reports it `gone`, at which point the broker prunes it. The rule a publisher
+should apply: fall back (e.g. to email) when `push.accepted == 0 && sse == 0`,
+or on its own request timeout; `failed[].reason` ∈ `gone | transient | unsafe | error`;
+`push.skipped` ∈ `no-endpoints | off | unconfigured`.
+
+## Subscribe
+
+```
+GET /notify/{topic}/sse | /json | /raw      ?since=<id|30s|10m|2h|all>  ?poll=1
+```
+
+`since` replays the in-memory ring (12 h, 100 messages per topic, non-durable,
+expired messages excluded). A bare `GET /notify/{topic}` from a browser serves a
+"subscribe in the app" landing page instead of a hanging stream. Claimed topics
+need a signed SSE ticket (`POST /notify/{topic}/sse-ticket`).
+
+## Phone push
+
+```
+POST /notify/{topic}/register    { transport: fcm|apns|unifiedpush, token|endpoint, app_id?, env? }
+POST /notify/{topic}/unregister  { transport, token|endpoint }
+```
+
+Registrations are durable (`tyo-mq.notify-push.sqlite`), bounded (5000
+identities, 30-day idle TTL) and pruned when a transport reports the device
+gone. The push payload is `{ type:'notify', v:'1', topic, id, expires? }` plus,
+in `content` mode, `message, title, priority, tags, click, actions, time`; in
+`wake` mode `wake:'1'`. A content push whose payload would exceed the FCM 4 KB
+limit is downgraded to a wake rather than truncated.
+
+## Private topics (claims)
+
+```
+POST /notify/{topic}/claim   { pubkey, transport, token, app_id?, env?, timestamp, nonce, signature }
+```
+
+First claim wins and binds the topic to a P-256 public key; the proof is a
+self-signed ECDSA signature over `signatureBase(action, body, timestamp, nonce)`
+(ASN.1/DER, base64), nonces single-use. A claimed topic requires a publish
+token to publish and a signed ticket to read. The claim returns the topic's
+own publish token (shown once).
+
+### Publisher tokens for third parties (1.8.0)
+
+The topic **owner** can authorise another service to publish to its topic by
+minting it a labelled token — this is how a signed-in TYO Notify user lets
+TYO ID send sign-in codes to their phone:
+
+```
+POST   /notify/{topic}/publishers        { label, timestamp, nonce, signature }   → { token_id, token (once), label, created_at }
+GET    /notify/{topic}/publishers        proof in x-tyo-notify-timestamp/-nonce/-signature headers (action `publishers-list`, body {topic})
+DELETE /notify/{topic}/publishers/{id}   proof in headers (action `publishers-revoke`, body {topic, token_id})
+```
+
+Signed with the claim key: action `publishers`, body `{ topic, label }`. The
+broker stores only the token's hash. Consent is the mint, revocation is per
+token, and nothing broker-held spans topics; the holder publishes with
+`Authorization: Bearer <token>` like any other publisher. The pattern a code
+channel uses: `X-Tyo-Push` per the user's preference (`content` SMS-style, or
+`wake` to keep the code off the lock screen), `X-Tyo-Expires: 300`,
+`X-Tyo-Delivery: wait`, `Tags: 2fa`.
+
+## Status Boards
+
+Compacted topics (latest message per `key`) with a watchdog (DOWN / RECOVERED
+cards), per-watcher publish tokens minted by the service (`/tokens`,
+service-token gated), a public directory activity endpoint, and board push.
+See the Status Boards design in the private docs repo; endpoints:
+`/notify/{topic}/board`, `/tokens`, `/verify-token`, `/push`,
+`/notify/directory/activity`.
+
+## Observability
+
+Metrics: `tyo_mq_notify_published_total{push}`,
+`tyo_mq_notify_publisher_minted_total`, `tyo_mq_notify_board_token_minted_total`,
+push wake/failure counters ([[Observability HTTP API]]). Push failures log
+`push wake failed: transport=… reason=…`.
