@@ -3,9 +3,11 @@
 TYO Notify is tyo-mq's ntfy-compatible push-notification surface: an HTTP
 publish/subscribe API at `/notify/{topic}`, phone push (FCM / APNs) with or
 without content, private (claimed) topics, Status Boards, and — since 1.8.0 —
-a code-delivery channel used by TYO ID for sign-in codes. Production:
-`https://mq.tyo.com.au/notify/…` (the store-tw-vm broker) and
-`https://freemq.tyo.com.au/notify/…` (the trymq playground broker). Enable with
+a code-delivery channel used by TYO ID for sign-in codes. Production broker: **`https://mq.tyo.com.au/notify/…`** (store-tw-vm, since
+2026-11-16); `https://freemq.tyo.com.au/notify/…` is the trymq playground broker,
+which hosted Notify from August to November 2026 and keeps serving existing
+topics during the migration. The Notify apps support any broker per topic
+(`base_url`), so a topic lives on exactly one broker. Enable with
 `notify: { enabled: true }` in the broker settings.
 
 ## Publish

@@ -85,6 +85,11 @@ delivery to an offline consumer.
 | `apns` | `TYO_MQ_PUSH_APNS_KEY` (.p8), `_KEY_ID`, `_TEAM_ID`, `_TOPIC` (default bundle id) or `_TOPICS` (per-`app_id`), `_ENV` (`production` \| `sandbox` default) | HTTP/2, ES256 provider JWT; each registration carries its own `env` |
 | `unifiedpush` | `TYO_MQ_PUSH_ALLOW_LOCAL` (dev only) | credential-free self-hosted wake: the client registers a URL; SSRF-guarded (private/loopback/metadata addresses refused at registration *and* at send, DNS-rebind safe) |
 
+### Per-app APNs keys (1.9.0)
+
+`TYO_MQ_PUSH_APNS_KEYS='{"notify":{"key":"/path/AuthKey_XXXX.p8","key_id":"XXXX"}}'` gives an `app_id` its own APNs provider key — an auth key may be restricted to one app's topic, and one broker now pushes to several iOS apps. The provider JWT for that app is signed with that key (`kid` = its id) and cached per key; app_ids without an entry use `TYO_MQ_PUSH_APNS_KEY`. Pair it with `TYO_MQ_PUSH_APNS_TOPICS` for the bundle id. mq.tyo.com.au uses this to push to both Hilia (`au.com.tyo.hilia`) and TYO Notify (`au.com.tyo.notify`).
+
+
 ### Events
 
 | Event | Payload | Ack |
