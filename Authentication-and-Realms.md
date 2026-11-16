@@ -108,3 +108,19 @@ Realms are created implicitly on first use, or explicitly via the
 the settings file and is manageable at runtime — see [[Management
 Commands]]. Once realm/token data grows, move it to the crash-safe SQLite
 auth store ([[Server Configuration]]).
+
+## Unauthenticated-socket grace (1.9.2)
+
+A socket that connects but does not authenticate into a realm that requires a
+token — or is refused a guarded event — is cut off after
+`auth.unauthenticated_grace_ms` (default 120000; `0` disables): it receives a
+final `AUTH_FAIL { code: 401, message: "authentication grace expired …" }` and a
+server-side disconnect (socket.io reports `io server disconnect`, which stops
+that client's automatic reconnection). Honest clients authenticate in well
+under a second and the AUTH_FAIL → re-mint/rebuild path fires first; an idle
+socket in an open realm is left alone. The broker logs one
+`AUTH GRACE: disconnecting unauthenticated socket …` line per client address
+per minute and counts `tyo_mq_auth_grace_disconnect_total`. Introduced after a
+web client whose `disconnect()` never reached socket.io accumulated 20 zombie
+sockets, each re-presenting an expired token on every broker restart
+(tyo-mq-client ≥ 0.2.3 fixes the client side).
