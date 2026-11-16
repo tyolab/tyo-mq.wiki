@@ -87,11 +87,14 @@ Full semantics in [[E2EE Payloads]] and [[Sealed Sender and Push Wake]].
 | `KEY_LOOKUP` | C→S | `{ identity }` → `{ keys: [...] }` |
 | `PREKEY_PUBLISH` | C→S | `{ identity, identity_key, registration_id, device_id, signed_prekey(_id,_sig), kyber_prekey(_id,_sig), one_time_prekeys }` → `{ ok, one_time_available }` |
 | `PREKEY_TAKE` | C→S | `{ identity }` → bundle + one consumed one-time prekey, `one_time_remaining` |
+| `DEVICES_PUBLISH` | C→S | **1.11.0** — `{ record, sig }`: the account's phone-signed device list (canonical JSON `{account, devices:[{id,reg,label?,added?}], secrets, seq, v:1}`, XEdDSA over `"tyo-devlist-v1\n" ‖ record` by the device-1 identity key). Only the socket registered as the bare account may publish; `seq` must increase. → `{ ok, account, seq, unchanged? }` |
+| `DEVICES_FETCH` | C→S | **1.11.0** — `{ account }` → `{ ok, account, seq, devices: {record, sig} \| null }` (null = never published; clients treat as `[1]`) |
 | `PREKEY_STATS` | C→S | `{ identity? }` → `{ has_bundle, pool_size, updated_at }` per identity |
 | `SEALED_CERT_REQUEST` | C→S | `{ identity, identity_key, device_id }` → `{ sender_cert, server_cert }` |
 | `SEALED_UAK_SET` | C→S | `{ identity, mode, uak? }` → `{ ok, mode, durable }` |
 | `SEALED_DELIVER` | C→S | `{ to: { realm, identity }, uak?, blob, msg_id?, wake? }` → `{ ok, delivered }` |
 | `SEALED_MESSAGE` | S→C | `{ blob, msg_id, queue_id? }` — acked by the client in ack mode |
+| `SEALED_DELIVER` (1.11.0 addition) | C→S | optional `devices_seq`: when older than the recipient account's stored list, the ack adds `{ stale_devices:true, devices_seq, devices:{record,sig} }` so the sender re-fans |
 | `SEALED_SUBSCRIBE` | C→S | `{ identity, ack?: true }` → `{ replayed, dead, pending, more }` |
 | `PUSH_REGISTER` / `PUSH_UNREGISTER` | C→S | `{ identity, transport, token \| endpoint, app_id?, env? }` → `{ ok, transport, count }` |
 | `PUSH_WAKE_STATS` | C→S | `{ identity? }` → per-recipient / per-sender wake tally |
@@ -102,3 +105,14 @@ Full semantics in [[E2EE Payloads]] and [[Sealed Sender and Push Wake]].
 
 `GET /health`, `GET /api/metrics`, `GET /api/stats`,
 `GET /api/realms/{realm}/dlq` — see [[Observability HTTP API]].
+
+## Multi-device (1.11.0)
+
+A linked device N (2..5) is a named identity of its account: `<account>.N`. The account's token may
+register it (identity binding accepts the suffix); it registers its own consumer name, push endpoint
+and UAK, and its prekey bundle lives in the directory under that name (`PREKEY_PUBLISH`/`PREKEY_TAKE`
+with `device`, absent = 1). The phone (device 1) publishes the signed device list (`DEVICES_PUBLISH`);
+anyone fetches it (`DEVICES_FETCH`, also returned inside `PREKEY_TAKE`). Sealed-sender certificates for
+(account, N) are minted only for the socket registered as `<account>.N`. Senders may put the `seq` they
+fanned out against in `devices_seq` on `SEALED_DELIVER` and get the current list back in the ack when
+they are behind. Design: secure-chat `docs/superpowers/specs/2026-11-16-multi-device-design.md`.
