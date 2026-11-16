@@ -23,11 +23,12 @@ POST     /notify                    JSON body: { topic, message, title?, priorit
 | `X-Tyo-Time` / `time` | producer's generation time (unix seconds); otherwise receipt time |
 | `X-Tyo-Push` / `push` | `wake` (default — contentless push, the app fetches on open), `content` (title/body in the push), `off` |
 | `X-Tyo-Expires` / `expires` | **1.8.0** — seconds from now or absolute unix seconds; future, ≤ 7 days. Carried as `expires` on the message and the push payload; never replayed from `?since=` once past |
+| `X-Tyo-Sender` / `sender` | **1.10.0** — the sender's display name (≤ 64 chars), e.g. `TYO ID`, `Queensland Children's Hospital`; carried on the message and on the push payload in both modes. Self-asserted today; a verified mark can later be derived from the publisher token that authenticated the publish |
 | `X-Tyo-Delivery: wait` / `delivery=wait` | **1.8.0** — the 200 response waits (≤ 4 s) for the push fan-out and adds `delivery` (below) |
 | `Cache: no` | deliver live, skip the `?since=` ring |
 | `Authorization: Bearer <publish token>` | required once a topic is **claimed** |
 
-The response is the published message object (ntfy shape: `id, time, event, topic, message, title?, priority?, tags?, expires?`), plus, with `delivery=wait`:
+The response is the published message object (ntfy shape: `id, time, event, topic, message, title?, priority?, tags?, expires?, sender?`), plus, with `delivery=wait`:
 
 ```json
 "delivery": { "sse": 1,
@@ -62,7 +63,7 @@ POST /notify/{topic}/unregister  { transport, token|endpoint }
 
 Registrations are durable (`tyo-mq.notify-push.sqlite`), bounded (5000
 identities, 30-day idle TTL) and pruned when a transport reports the device
-gone. The push payload is `{ type:'notify', v:'1', topic, id, expires? }` plus,
+gone. The push payload is `{ type:'notify', v:'1', topic, id, expires?, sender? }` plus,
 in `content` mode, `message, title, priority, tags, click, actions, time`; in
 `wake` mode `wake:'1'`. A content push whose payload would exceed the FCM 4 KB
 limit is downgraded to a wake rather than truncated.
