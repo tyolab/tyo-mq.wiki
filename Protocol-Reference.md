@@ -87,6 +87,7 @@ Full semantics in [[E2EE Payloads]] and [[Sealed Sender and Push Wake]].
 | `KEY_LOOKUP` | C→S | `{ identity }` → `{ keys: [...] }` |
 | `PREKEY_PUBLISH` | C→S | `{ identity, identity_key, registration_id, device_id, signed_prekey(_id,_sig), kyber_prekey(_id,_sig), one_time_prekeys }` → `{ ok, one_time_available }` |
 | `PREKEY_TAKE` | C→S | `{ identity }` → bundle + one consumed one-time prekey, `one_time_remaining` |
+| `DEVICE_CHALLENGE` | C→S | **1.12.0** — `{ account, device }` → `{ ok, nonce, expires_ms }`: a single-use, socket-bound nonce (32 random bytes, base64, 60 s) that a linked device signs to register `<account>.N` |
 | `DEVICES_PUBLISH` | C→S | **1.11.0** — `{ record, sig }`: the account's phone-signed device list (canonical JSON `{account, devices:[{id,reg,label?,added?}], secrets, seq, v:1}`, XEdDSA over `"tyo-devlist-v1\n" ‖ record` by the device-1 identity key). Only the socket registered as the bare account may publish; `seq` must increase. → `{ ok, account, seq, unchanged? }` |
 | `DEVICES_FETCH` | C→S | **1.11.0** — `{ account }` → `{ ok, account, seq, devices: {record, sig} \| null }` (null = never published; clients treat as `[1]`) |
 | `PREKEY_STATS` | C→S | `{ identity? }` → `{ has_bundle, pool_size, updated_at }` per identity |
@@ -124,3 +125,14 @@ points: consumer/producer registration (an `ERROR` frame), `PREKEY_PUBLISH` for 
 list behave as before. Publish the list before a linked device first connects; a list that omits a live
 device locks it out until the phone republishes. A removed device's stale bundle stays in the directory until
 replaced — peers drop its messages by list, as before.
+
+**Proof of possession (1.12.0).** The token is per account (or anonymous), so what binds `<account>.N` to
+its owner is the account identity key that every device holds. To register a linked device: call
+`DEVICE_CHALLENGE { account, device }`, sign the UTF-8 bytes `"tyo-devreg-v1\n" + account + "\n" + N +
+"\n" + nonce` (the base64 nonce string exactly as received) with the identity key (XEdDSA, as for the
+device list), and put `device_proof: { nonce, sig }` on the `CONSUMER` or `PRODUCER` frame. The broker
+verifies it against the account's device-1 published bundle `identity_key`. Required for every linked
+device whatever the token; for device 1 (the bare name) a proof is verified when offered and not required.
+Refusals arrive as `ERROR` frames: `403 device proof required`, `403 device proof invalid`, `409 device
+challenge expired or unknown` (also a consumed nonce or a challenge for another account/device), `409
+publish the device-1 prekey bundle first`. The device-list check runs first.
