@@ -116,3 +116,11 @@ anyone fetches it (`DEVICES_FETCH`, also returned inside `PREKEY_TAKE`). Sealed-
 (account, N) are minted only for the socket registered as `<account>.N`. Senders may put the `seq` they
 fanned out against in `devices_seq` on `SEALED_DELIVER` and get the current list back in the ack when
 they are behind. Design: secure-chat `docs/superpowers/specs/2026-11-16-multi-device-design.md`.
+
+**Enforcement (1.11.1).** Once an account has published a device list, a linked device `N` that is not on
+the current list is refused with `403 "device N is not on the account's device list (seq S)"` at three
+points: consumer/producer registration (an `ERROR` frame), `PREKEY_PUBLISH` for that device, and
+`SEALED_CERT_REQUEST` for that device. Device 1 is never refused, and accounts that have never published a
+list behave as before. Publish the list before a linked device first connects; a list that omits a live
+device locks it out until the phone republishes. A removed device's stale bundle stays in the directory until
+replaced — peers drop its messages by list, as before.
