@@ -133,3 +133,12 @@ plus a **pair-free** per-sender `{ total, suppressed }` — so a client that is
 accidentally marking real messages `wake: false` shows up as a spike. The same
 counts export as `tyo_mq_push_wake_total{realm,kind,outcome}`
 ([[Observability HTTP API]]).
+
+### Cert key pin (1.11.2)
+
+Once an account has published a prekey bundle, `SEALED_CERT_REQUEST` mints a sender certificate only for
+that bundle's `identity_key` — for device 1 and for every linked device, since all of an account's devices
+share one identity key. A different key is refused with `403 "identity_key does not match the account's
+published bundle"`. Accounts with no bundle yet are unchanged. Together with the 1.11.1 device-list
+enforcement this means a socket that merely holds a name (for example an anonymous-token holder squatting an
+offline device's slot) cannot obtain a server-signed certificate under its own key.
