@@ -115,3 +115,14 @@ Metrics: `tyo_mq_notify_published_total{push}`,
 `tyo_mq_notify_publisher_minted_total`, `tyo_mq_notify_board_token_minted_total`,
 push wake/failure counters ([[Observability HTTP API]]). Push failures log
 `push wake failed: transport=… reason=…`.
+
+### APNs content frame (iOS)
+
+A content-mode push to an iOS registration is an `alert` push (priority 10, `mutable-content: 1`) whose
+`aps.alert` carries the title (or topic) and the message. Alongside `aps` the frame forwards, when present,
+the top-level keys `topic`, `id`, `priority`, `tags`, `click`, `time`, and since **1.12.1** `sender` and
+`expires`, so the notification extension can render the `sender · topic` header line and drop an expired
+message from history. When `expires` is set and still in the future it is also used as `apns-expiration`
+(APNs stops retrying a delivery after the deadline); otherwise the header is `0`. `actions` is not
+forwarded to iOS. Wake-mode pushes to iOS are `background` pushes with `content-available: 1` and nothing
+else.
