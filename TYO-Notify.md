@@ -126,3 +126,13 @@ message from history. When `expires` is set and still in the future it is also u
 (APNs stops retrying a delivery after the deadline); otherwise the header is `0`. `actions` is not
 forwarded to iOS. Wake-mode pushes to iOS are `background` pushes with `content-available: 1` and nothing
 else.
+
+### Push registry idle TTL (`notify.registry_ttl`, 1.12.2)
+
+Phone registrations (`POST /notify/{topic}/register`) live in a durable registry. A registration is
+removed at once when the push provider reports the token gone, and refreshed by every successful push and
+every re-register (the apps re-register on open). It is also dropped after an idle period with neither: this
+was a fixed 30 days, which pruned the phone of a topic that receives about one message a month, so the next
+message reached nobody. Since 1.12.2 the default is **365 days**, and `notify.registry_ttl` in the settings
+file overrides it (`"90d"`, `"12h"`, `"30m"`, a number of milliseconds, or `0` to never idle-expire). Each
+prune is logged with the realm and topic names.
