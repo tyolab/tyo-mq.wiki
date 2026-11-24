@@ -97,3 +97,13 @@ same on the way out to consumers. Nothing to configure.
 With auth enabled, the producing socket must hold the `producer`, `both`,
 `manager`, or `admin` role; see [[Roles and Connection Authorization]] for
 how producers are *accepted* into a realm.
+
+### Large messages and chunking limits (1.12.3)
+
+The client splits any produce over 256 KB into `PRODUCE_CHUNK` frames that the broker reassembles before
+routing. Per connection the broker keeps at most 8 transfers in flight and 32 MB buffered; per transfer
+`total` is 1..256 (a 64 MB message at the client's chunk size), `index` must be in range, each part at most
+1 MB, and a transfer idle for 60 s is dropped. Refusals arrive as `ERROR` frames (400 malformed, 429 too many
+transfers, 413 too much buffered). A produced message must carry an `event` (a string or `{event}`); one
+without it is refused with 400. The socket.io frame cap (`maxHttpBufferSize`, 8 MB on mq) sits below all of
+this: a single frame over it closes the transport.
