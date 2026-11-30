@@ -136,3 +136,12 @@ was a fixed 30 days, which pruned the phone of a topic that receives about one m
 message reached nobody. Since 1.12.2 the default is **365 days**, and `notify.registry_ttl` in the settings
 file overrides it (`"90d"`, `"12h"`, `"30m"`, a number of milliseconds, or `0` to never idle-expire). Each
 prune is logged with the realm and topic names.
+
+### Non-ASCII titles, sender names and tags (1.12.4)
+
+HTTP headers are ASCII on the wire. For a non-ASCII `Title`, `X-Tyo-Sender` or `Tags`, publish either an
+RFC 2047 encoded word, for example `Title: =?UTF-8?B?6Ki65omA?=` or `=?UTF-8?Q?Caf=C3=A9?=` (charsets
+`utf-8`, `iso-8859-1`, `us-ascii`; adjacent words are joined), or raw UTF-8 bytes as curl sends them. The
+broker decodes both, including a value that a client or proxy has UTF-8-encoded a second time. An unknown
+charset or an undecodable payload is left verbatim. Plain ASCII is unchanged, and the JSON publish body
+(`POST /notify`) has always carried UTF-8 directly. `Click` is a URL and is not decoded.
