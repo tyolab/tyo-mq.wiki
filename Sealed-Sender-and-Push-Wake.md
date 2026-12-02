@@ -142,3 +142,12 @@ share one identity key. A different key is refused with `403 "identity_key does 
 published bundle"`. Accounts with no bundle yet are unchanged. Together with the 1.11.1 device-list
 enforcement this means a socket that merely holds a name (for example an anonymous-token holder squatting an
 offline device's slot) cannot obtain a server-signed certificate under its own key.
+
+### Wake decision log and diagnostics (1.12.8)
+
+Every push-wake decision writes one journal line at the default level:
+`push wake: realm='…' identity='…' kind=alert|silent|suppressed outcome=sent|<skip reason> sent=N from='…'`.
+Skip reasons include `coalesced` (another wake went out inside the coalesce window) and `no-endpoints` (the
+identity has no registered push endpoint). The line carries the recipient identity only, never a token or
+payload. `PUSH_WAKE_STATS` and `SUBSCRIPTIONS` remain scoped to the caller's realm; a wildcard-realm (admin)
+token may pass `realm` in the payload to read another realm's tally or routing table.

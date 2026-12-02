@@ -73,3 +73,12 @@ Settings sync is a few Redis commands per management action — idle
 otherwise. The relay adds one publish per produced message; durable storage
 memory grows with the offline backlog (~payload + 0.5 KB per queued
 message). A 1-core / 512 MB Redis is comfortable for typical fleets.
+
+### Notes (1.12.7)
+
+Nodes may be configured entirely through `TYO_MQ_SETTINGS_FILE`; the sync starts when the file lands even
+though it is read after start-up, and the message relay is wired at the same time. Settings sync replicates
+managed settings only: a node always keeps its own `cluster` block (node id, prefix, Redis URL). Websocket-only
+clients need no sticky load balancer, so a two-node LAN deployment can use one floating IP instead; see
+`docs/CLUSTERING.md` in the repository for the keepalived and Redis replica recipe. Run a real two-node test
+against a real Redis before relying on a cluster: the in-process test hub does not exercise the file path.
